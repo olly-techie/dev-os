@@ -20,6 +20,7 @@ import {
   moveWindow as moveWindowPure,
   openWindow as openWindowPure,
   resizeWindow as resizeWindowPure,
+  setWindowFile as setWindowFilePure,
   snapWindow as snapWindowPure,
   switchWorkspace as switchWorkspacePure,
   toggleMaximize as toggleMaximizePure,
@@ -27,10 +28,16 @@ import {
 
 export const APP_TITLES: Record<AppId, string> = {
   settings: 'Settings',
+  terminal: 'Terminal',
+  editor: 'Editor',
+  files: 'Files',
+  notes: 'Notes',
+  preview: 'Preview',
 };
 
 interface WindowsActions {
-  openApp: (appId: AppId, workspace?: WorkspaceId) => void;
+  openApp: (appId: AppId, options?: { fileId?: string; workspace?: WorkspaceId }) => void;
+  setWindowFile: (id: string, fileId: string | undefined) => void;
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
@@ -72,16 +79,18 @@ export const useWindowsStore = create<WindowsStore>()(
       ...createInitialWindowManagerState(),
       bounds: DEFAULT_DESKTOP_BOUNDS,
 
-      openApp: (appId, workspace) =>
+      openApp: (appId, options) =>
         set((state) =>
           openWindowPure(
             state,
             appId,
             APP_TITLES[appId],
             state.bounds,
-            workspace ?? state.activeWorkspace,
+            options?.workspace ?? state.activeWorkspace,
+            options?.fileId,
           ),
         ),
+      setWindowFile: (id, fileId) => set((state) => setWindowFilePure(state, id, fileId)),
       closeWindow: (id) => set((state) => closeWindowPure(state, id)),
       focusWindow: (id) => set((state) => focusWindowPure(state, id)),
       moveWindow: (id, x, y) => set((state) => moveWindowPure(state, id, x, y, state.bounds)),

@@ -8,10 +8,20 @@ interface DockProps {
 
 const APP_LABELS: Record<AppId, string> = {
   settings: 'Settings',
+  terminal: 'Terminal',
+  editor: 'Editor',
+  files: 'Files',
+  notes: 'Notes',
+  preview: 'Preview',
 };
 
 const APP_GLYPHS: Record<AppId, string> = {
   settings: '⚙',
+  terminal: '>_',
+  editor: '✎',
+  files: '▤',
+  notes: '▧',
+  preview: '◫',
 };
 
 export function Dock({ runningApps, onLaunch, onOpenPalette }: DockProps) {

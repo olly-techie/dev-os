@@ -1,7 +1,7 @@
 export const WORKSPACES = ['1', '2', '3', '4'] as const;
 export type WorkspaceId = (typeof WORKSPACES)[number];
 
-export const APP_IDS = ['settings'] as const;
+export const APP_IDS = ['settings', 'terminal', 'editor', 'files', 'notes', 'preview'] as const;
 export type AppId = (typeof APP_IDS)[number];
 
 export interface Rect {
@@ -26,6 +26,7 @@ export interface WindowState extends Rect {
   maximized: boolean;
   focused: boolean;
   restoreRect?: Rect;
+  fileId?: string;
 }
 
 export interface WindowManagerState {
@@ -71,6 +72,7 @@ export function openWindow(
   title: string,
   bounds: DesktopBounds = DEFAULT_DESKTOP_BOUNDS,
   workspace: WorkspaceId = state.activeWorkspace,
+  fileId?: string,
 ): WindowManagerState {
   const existing = state.windows.find((w) => w.appId === appId && w.workspace === workspace);
   if (existing) {
@@ -80,7 +82,7 @@ export function openWindow(
       nextZ: z + 1,
       windows: state.windows.map((w) =>
         w.id === existing.id
-          ? { ...w, minimized: false, focused: true, z }
+          ? { ...w, minimized: false, focused: true, z, fileId: fileId ?? w.fileId }
           : { ...w, focused: false },
       ),
     };
@@ -109,6 +111,7 @@ export function openWindow(
     minimized: false,
     maximized: false,
     focused: true,
+    fileId,
   };
   return {
     ...state,
@@ -264,6 +267,17 @@ export function getVisibleWindows(state: WindowManagerState): WindowState[] {
 export function getRunningAppIds(state: WindowManagerState, workspace?: WorkspaceId): AppId[] {
   const scope = workspace ?? state.activeWorkspace;
   return [...new Set(state.windows.filter((w) => w.workspace === scope).map((w) => w.appId))];
+}
+
+export function setWindowFile(
+  state: WindowManagerState,
+  id: string,
+  fileId: string | undefined,
+): WindowManagerState {
+  return {
+    ...state,
+    windows: state.windows.map((w) => (w.id === id ? { ...w, fileId } : w)),
+  };
 }
 
 export function createInitialWindowManagerState(): WindowManagerState {

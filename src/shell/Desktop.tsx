@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { SettingsApp } from '../apps/SettingsApp';
 import { CommandPalette } from '../components/CommandPalette';
 import { Dock } from '../components/Dock';
@@ -11,19 +11,48 @@ import {
   getRunningAppIds,
   getVisibleWindows,
   type AppId,
+  type WindowState,
   type WorkspaceId,
 } from '../lib/window-manager';
-import { useWindowsStore } from '../store/windows';
+import { useFsStore } from '../store/fs';
+import { APP_TITLES, useWindowsStore } from '../store/windows';
 
-function renderApp(appId: AppId) {
-  switch (appId) {
+const TerminalApp = lazy(() =>
+  import('../apps/TerminalApp').then((module) => ({ default: module.TerminalApp })),
+);
+const EditorApp = lazy(() =>
+  import('../apps/EditorApp').then((module) => ({ default: module.EditorApp })),
+);
+const FilesApp = lazy(() =>
+  import('../apps/FilesApp').then((module) => ({ default: module.FilesApp })),
+);
+const NotesApp = lazy(() =>
+  import('../apps/NotesApp').then((module) => ({ default: module.NotesApp })),
+);
+const PreviewApp = lazy(() =>
+  import('../apps/PreviewApp').then((module) => ({ default: module.PreviewApp })),
+);
+
+function renderApp(win: WindowState) {
+  switch (win.appId) {
     case 'settings':
       return <SettingsApp />;
+    case 'terminal':
+      return <TerminalApp />;
+    case 'editor':
+      return <EditorApp windowId={win.id} initialFileId={win.fileId} />;
+    case 'files':
+      return <FilesApp initialFileId={win.fileId} />;
+    case 'notes':
+      return <NotesApp initialFileId={win.fileId} />;
+    case 'preview':
+      return <PreviewApp initialFileId={win.fileId} />;
   }
 }
 
 export function Desktop() {
   const state = useWindowsStore();
+  const nodes = useFsStore((s) => s.nodes);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const desktopRef = useRef<HTMLDivElement>(null);
 
@@ -105,16 +134,24 @@ export function Desktop() {
 
   const visibleWindows = getVisibleWindows(state);
   const focused = getFocusedWindow(state);
-  const runningApps = getRunningAppIds(state);
+  const runningApps: AppId[] = getRunningAppIds(state);
   const workspaceCounts = Object.fromEntries(
     WORKSPACES.map((ws) => [ws, state.windows.filter((w) => w.workspace === ws).length]),
   ) as Record<WorkspaceId, number>;
+
+  function windowTitle(win: WindowState): string | undefined {
+    if ((win.appId === 'editor' || win.appId === 'preview') && win.fileId) {
+      const file = nodes[win.fileId];
+      if (file) return `${file.name} — ${APP_TITLES[win.appId]}`;
+    }
+    return APP_TITLES[win.appId];
+  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-base">
       <StatusBar
         activeWorkspace={state.activeWorkspace}
-        focusedTitle={focused?.title}
+        focusedTitle={focused ? windowTitle(focused) : undefined}
         workspaceCounts={workspaceCounts}
         onSwitchWorkspace={(ws) => state.switchWorkspace(ws)}
         onOpenPalette={() => setPaletteOpen(true)}
@@ -141,6 +178,7 @@ export function Desktop() {
           <WindowFrame
             key={win.id}
             window={win}
+            title={windowTitle(win)}
             onFocus={state.focusWindow}
             onMove={state.moveWindow}
             onResize={state.resizeWindow}
@@ -148,7 +186,15 @@ export function Desktop() {
             onToggleMaximize={state.toggleMaximize}
             onClose={state.closeWindow}
           >
-            {renderApp(win.appId)}
+            <Suspense
+              fallback={
+                <div className="p-4 font-mono text-xs text-muted">
+                  Loading {APP_TITLES[win.appId]}…
+                </div>
+              }
+            >
+              {renderApp(win)}
+            </Suspense>
           </WindowFrame>
         ))}
       </main>

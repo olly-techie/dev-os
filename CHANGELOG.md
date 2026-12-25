@@ -1,5 +1,14 @@
 # Changelog
 
+## v2 — Core apps (0.2.0)
+
+- Virtual filesystem in IndexedDB with pure operations, validation, glob expansion, and seeded README, notes, and sample project.
+- Rich simulated shell (`devsh`) in lazy-loaded xterm.js: quoting, variable expansion, globs, pipes, `<`/`>`/`>>` redirection, `&&`/`||`/`;`, Tab completion, history, line editing, and ~30 built-in commands.
+- Lazy-loaded Monaco editor with autosave, `Ctrl+S`, per-file models, theme mapping, and local Vite workers (no CDN).
+- Files, Notes, and Preview apps on the shared FS; Preview renders Markdown safely as React elements and HTML inside a sandboxed iframe.
+- Window titles reflect the active file; dock, command palette, and `open`/`edit` shell commands launch all apps.
+- Added FS and shell unit tests plus v2 app smoke tests (28 total).
+
 ## v1 — Shell (0.1.0)
 
 - Scaffolded Vite + React + TypeScript (strict), Tailwind CSS v4, Vitest, ESLint, Prettier, pnpm.

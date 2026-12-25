@@ -3,6 +3,7 @@ import type { Rect, ResizeEdge, WindowState } from '../lib/window-manager';
 
 interface WindowFrameProps {
   window: WindowState;
+  title?: string;
   children: ReactNode;
   onFocus: (id: string) => void;
   onMove: (id: string, x: number, y: number) => void;
@@ -45,6 +46,7 @@ const RESIZE_HANDLES: { edge: ResizeEdge; className: string; label: string }[] =
 
 export function WindowFrame({
   window: win,
+  title,
   children,
   onFocus,
   onMove,
@@ -90,10 +92,12 @@ export function WindowFrame({
     }
   }
 
+  const label = title ?? win.title;
+
   return (
     <section
       role="dialog"
-      aria-label={win.title}
+      aria-label={label}
       data-focused={win.focused}
       data-maximized={win.maximized}
       className={`window-enter absolute flex flex-col border bg-panel window-shadow ${
@@ -121,12 +125,12 @@ export function WindowFrame({
           aria-hidden="true"
           className={`h-2 w-2 shrink-0 rounded-full ${win.focused ? 'bg-accent' : 'bg-muted/60'}`}
         />
-        <span className="truncate tracking-wide text-ink">{win.title}</span>
+        <span className="truncate tracking-wide text-ink">{label}</span>
         <span className="ml-auto text-[10px] uppercase text-muted/70">ws {win.workspace}</span>
         <div className="flex items-center gap-0.5" onPointerDown={(e) => e.stopPropagation()}>
           <button
             type="button"
-            aria-label={`Minimize ${win.title}`}
+            aria-label={`Minimize ${label}`}
             title="Minimize"
             className="flex h-6 w-6 items-center justify-center rounded-[2px] text-muted hover:bg-surface hover:text-ink"
             onClick={() => onMinimize(win.id)}
@@ -135,7 +139,7 @@ export function WindowFrame({
           </button>
           <button
             type="button"
-            aria-label={`${win.maximized ? 'Restore' : 'Maximize'} ${win.title}`}
+            aria-label={`${win.maximized ? 'Restore' : 'Maximize'} ${label}`}
             title={win.maximized ? 'Restore' : 'Maximize'}
             className="flex h-6 w-6 items-center justify-center rounded-[2px] text-muted hover:bg-surface hover:text-ink"
             onClick={() => onToggleMaximize(win.id)}
@@ -144,7 +148,7 @@ export function WindowFrame({
           </button>
           <button
             type="button"
-            aria-label={`Close ${win.title}`}
+            aria-label={`Close ${label}`}
             title="Close"
             className="flex h-6 w-6 items-center justify-center rounded-[2px] text-muted hover:bg-danger hover:text-accent-ink"
             onClick={() => onClose(win.id)}
@@ -161,7 +165,7 @@ export function WindowFrame({
           <div
             key={handle.edge}
             role="separator"
-            aria-label={`${handle.label} of ${win.title}`}
+            aria-label={`${handle.label} of ${label}`}
             className={`absolute ${handle.className}`}
             style={{ touchAction: 'none' }}
             onPointerDown={(event) => beginPointer(event, handle.edge)}

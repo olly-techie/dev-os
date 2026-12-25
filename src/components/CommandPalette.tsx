@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { getFocusedWindow, WORKSPACES } from '../lib/window-manager';
+import { APP_IDS, getFocusedWindow, WORKSPACES } from '../lib/window-manager';
 import { THEMES } from '../lib/themes';
 import { useSettingsStore } from '../store/settings';
 import { useWindowsStore } from '../store/windows';
@@ -26,12 +26,12 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
 
   const commands: Command[] = (() => {
     const list: Command[] = [
-      {
-        id: 'open-settings',
-        label: 'Open Settings',
+      ...APP_IDS.map((appId) => ({
+        id: `open-${appId}`,
+        label: `Open ${appId.charAt(0).toUpperCase()}${appId.slice(1)}`,
         hint: 'App',
-        run: () => windowsState.openApp('settings'),
-      },
+        run: () => windowsState.openApp(appId),
+      })),
       ...WORKSPACES.map((ws) => ({
         id: `ws-${ws}`,
         label: `Switch to workspace ${ws}`,
