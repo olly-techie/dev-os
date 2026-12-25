@@ -1,15 +1,42 @@
-# Dev OS — docs pack
+# Dev OS
 
-Side project by Abdul (Aqinode). A browser desktop for developers that teaches what Agent OS will be. Not a startup, no monetization pressure, prod-ready quality.
+A keyboard-first browser desktop for developers. Open a URL, get a workspace with draggable windows, themes, and a command palette — everything persists across reloads.
 
-## How to use this pack
-Give the whole /docs folder to a coding agent. Start with docs/00-agent-brief.md, then build in roadmap order v1 to v5. One consolidated brief, no addenda, already-done work listed in the brief.
+Side project by Abdul (Aqinode). Built as a playground for what Agent OS could be.
 
-## Contents
-- docs/00-agent-brief.md — the consolidated implementation brief
-- docs/01-prd.md — product requirements
-- docs/02-architecture.md — stack, structure, data model
-- docs/03-design-system.md — visual language, Omarchy-inspired
-- docs/04-roadmap-v1-v5.md — version plan with acceptance criteria
-- docs/05-agent-panes.md — agent state model, Herdr-inspired
-- docs/06-testing-deployment.md — quality bar, deploy, release checklist
+## Quick start
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Checks: `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build`
+
+## What's working (v1 — Shell)
+
+- Four workspaces, each with its own window layout
+- Draggable, resizable, minimizable, maximizable, snappable windows
+- `Ctrl+K` command palette for apps, workspaces, themes, and window actions
+- Five themes: Tokyo Night, Catppuccin, Gruvbox, Nord, Blueprint Light
+- Settings app with theme/motion controls and shortcut reference
+- Layout, theme, and settings saved to IndexedDB
+
+| Keys              | Action                   |
+| ----------------- | ------------------------ |
+| `Ctrl+K`          | Command palette          |
+| `Alt+1..4`        | Switch workspace         |
+| `Alt+← / →`       | Cycle workspaces         |
+| `Alt+Shift+← / →` | Snap window left / right |
+| `Alt+Shift+↑ / ↓` | Maximize / minimize      |
+| `Alt+Q`           | Close window             |
+
+## Roadmap
+
+- **v1 — Shell** ✅
+- **v2 — Core apps:** simulated terminal, Monaco editor, virtual filesystem, notes, preview
+- **v3 — Agent panes:** working / blocked / idle / done states, mock agents, escalation toasts
+- **v4 — Real connections:** optional, free tiers only, feature-flagged
+- **v5 — Polish:** PWA, workspace export/import, onboarding, low-end performance pass
+
+The full product brief and specs live in [`docs/`](docs/00-agent-brief.md).
